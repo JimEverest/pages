@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond the Numbers · 背稿训练器</title>
+<style>
+:root{--bg:#0f1220;--card:#181c30;--ink:#eef0f8;--mute:#8f96b8;--acc:#ffb547;--ok:#4ade80;--bad:#f87171;--mid:#60a5fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{padding:16px 20px;background:linear-gradient(90deg,#2a1f4d,#1b2a4d);position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px}
+header .sub{color:var(--mute);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+nav button{background:#2b3152;color:var(--ink);border:0;border-radius:18px;padding:6px 12px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--acc);color:#222;font-weight:700}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:14px;padding:16px 18px;margin:12px 0}
+h2{font-size:18px;margin:4px 0 10px}
+.tip{color:var(--mute);font-size:13px}
+.btn{background:#343b63;color:var(--ink);border:0;border-radius:10px;padding:8px 14px;margin:4px 4px 4px 0;cursor:pointer;font-size:15px}
+.btn.primary{background:var(--acc);color:#222;font-weight:700}
+.btn.ok{background:#1f6b3a}.btn.bad{background:#7a2b2b}
+.speech{font-size:21px;line-height:1.9}
+.w{cursor:pointer;border-radius:4px;padding:0 1px}
+.w.hid{color:transparent;background:#3a4170;user-select:none}
+.w.hid.peek{color:var(--acc);background:transparent}
+.beat{display:flex;gap:12px;align-items:flex-start;border-left:4px solid var(--acc);padding:8px 12px;margin:10px 0;background:#1f2440;border-radius:8px}
+.beat .ico{font-size:34px;line-height:1}
+.beat b{color:var(--acc)}
+.chain{display:flex;flex-wrap:wrap;gap:8px}
+.chain span{background:#2b3152;border-radius:8px;padding:6px 10px;font-weight:700}
+.diff .ok{color:var(--ok)}.diff .miss{color:var(--bad);text-decoration:underline}.diff .extra{color:var(--mid);font-style:italic}
+textarea{width:100%;min-height:140px;background:#0c0f1c;color:var(--ink);border:1px solid #333a60;border-radius:10px;padding:10px;font-size:17px}
+select,input[type=range]{background:#0c0f1c;color:var(--ink);border:1px solid #333a60;border-radius:8px;padding:4px}
+.bar{height:10px;background:#2b3152;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.big{font-size:44px;font-weight:800;text-align:center;margin:8px 0}
+.cue{font-size:22px;color:var(--acc)}
+.hidden{display:none}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2b3152;padding:6px;text-align:left;font-size:14px}
+.fl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;line-height:2}
+@media print{header,nav,.noprint{display:none}body{background:#fff;color:#000}.card{background:#fff}.fl{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎤 What Am I Beyond the Numbers? · 背稿训练器</h1>
+  <div class="sub">每天的顺序：🗺️ 地图 → 🫥 渐隐 → 🔤 首字母 → ⛓️ 接龙 → 🎙️ 脱稿检测。进度只存在这台设备的浏览器里。</div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+
+<script>
+// ===== 演讲稿（原文；[last year] 是原稿里的方括号，按 Jim 发来的原样保留为 last year） =====
+const TITLE = "What Am I Beyond the Numbers?";
+const BEATS = [
+ {ico:"📉",key:"FEAR 怕",palace:"剧场大门口：门上贴着一张成绩单，「Confidence」那一栏是红色的 F。",
+  text:"For most of my life, I was afraid of stages. If confidence were a subject, I would have failed it."},
+ {ico:"✍️",key:"SIGN UP 报名",palace:"售票窗口：你在一张全国比赛报名表上签字，表上写着两个问号：prove? fear beaten?",
+  text:"Then, last year, I signed up for a speech competition. A real one. A national one. I'm still not sure why — partly to prove something, mostly to find out if the fear could be beaten."},
+ {ico:"🪞",key:"PREP 500 次",palace:"后台化妆镜：镜子上写着「500」，镜子里站着爸爸妈妈；你睡着了嘴里还在念稿。",
+  text:"The preparation was harder than I expected. I memorized my script until I could say it in my sleep — then said it five hundred more times. To the mirror. To my parents."},
+ {ico:"🌙",key:"QUIT 想放弃",palace:"后台的窗外是夜晚：一个旧的小人趴在你耳边小声说「this isn't you」。",
+  text:"Some nights I wanted to quit, and an old voice kept whispering: this isn't you."},
+ {ico:"💡",key:"THE DAY 那一天",palace:"上台口：大舞台、刺眼的灯光、满屋陌生人；你屏住呼吸一分钟。",
+  text:"Then the day came. Big stage. Bright lights. A room full of strangers. For the first minute, I forgot how to breathe."},
+ {ico:"🔀",key:"SHIFT 三个 stopped",palace:"舞台中央：三样东西一样样消失：评委（Judges）→ 错误计数器（Mistakes）→ 记分牌（Score）。口诀 J-M-S「就没事」。",
+  text:"And then, somewhere in the middle of my speech, something quietly shifted. I stopped seeing the judges. I stopped counting my mistakes. I stopped wondering about the score. I was simply talking — about ideas I had spent weeks learning, and honestly wanted to share."},
+ {ico:"😊",key:"ENJOY 喜欢上了",palace:"聚光灯下：灯（lights）、安静（silence）、眼睛（eyes）三样围着你转，舞台上插着一面旗「I belong」。",
+  text:"And I discovered something surprising: I enjoyed it. The lights, the silence, the eyes — I enjoyed standing there, saying what I thought. For the first time in my life, a stage didn't feel like a test. It felt like a place I belonged."},
+ {ico:"📋",key:"RESULTS 没进前三",palace:"公告栏：一张前三名单，你只看了一眼（once），像被蚊子叮了一下（barely stung），手里已经拿着下一篇稿子。",
+  text:"When the results came out, I didn't make the top 3. I read the list once, and realized something strange: it barely stung. A year earlier, that line would have ruined my whole month. Instead, I caught myself already thinking about my next speech."},
+ {ico:"📊",key:"NO COLUMN 没有那一栏",palace:"评分表：声音、结构、手势（Voice-Structure-Gestures，口诀 V-S-G「微商哥」）每栏都有分，最后一栏是空白的「stopped being afraid」。",
+  text:"Here is what I understood that day. The judges scored my voice, my structure, my gestures. Every category had its number. But the thing that actually changed in me had no category. There was no column for \"stopped being afraid.\" No points for discovering that you love something you used to fear."},
+ {ico:"🏆",key:"COURAGE 勇气",palace:"记分牌坏了：勇气塞不进记分牌，成长不带排名；有人问你「名次？」，你指向舞台。",
+  text:"Courage doesn't fit on a scoreboard. Growth doesn't arrive with a ranking. People sometimes ask how I did in that competition. My honest answer: I did something harder than winning. I became someone who chooses the stage."},
+ {ico:"📏",key:"DISTANCE 距离",palace:"出口：一把卷尺，一头是躲在幻灯片后面的女孩，另一头是现在站在台上的你；卷尺上没有单位。",
+  text:"So, what am I beyond the numbers? I am the distance between the girl who hid behind her slides and the girl standing on stages on purpose. Nobody has invented a unit for that distance. But I know exactly how far it is."}
+];
+const FULL = BEATS.map(b=>b.text).join(" ");
+const STORE="mbtn_speech_v1";
+let st = JSON.parse(localStorage.getItem(STORE)||"{}");
+st.score = st.score || BEATS.map(()=>0); st.log = st.log || [];
+const save=()=>localStorage.setItem(STORE,JSON.stringify(st));
+
+const tok = s => s.split(/\s+/).filter(Boolean);
+const norm = w => w.toLowerCase().replace(/[^a-z0-9']/g,"").replace(/’/g,"'");
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ===== 朗读（TTS） =====
+let rate = 0.9;
+function speak(text, onend){
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=rate;
+  const v = speechSynthesis.getVoices().find(v=>/en-(US|GB)/.test(v.lang) && /female|samantha|zira|aria|jenny|google us/i.test(v.name)) || speechSynthesis.getVoices().find(v=>/^en/.test(v.lang));
+  if(v) u.voice=v; if(onend) u.onend=onend; speechSynthesis.speak(u);
+}
+const stopSpeak=()=>speechSynthesis.cancel();
+
+// ===== 比对（词级 LCS） =====
+function diff(target, said){
+  const a=tok(target), b=tok(said).map(norm).filter(Boolean), an=a.map(norm);
+  const n=a.length,m=b.length, L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]= an[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,out=[],hit=0;
+  while(i<n&&j<m){ if(an[i]===b[j]){out.push(`<span class="ok">${esc(a[i])}</span>`);hit++;i++;j++;}
+    else if(L[i+1][j]>=L[i][j+1]){out.push(`<span class="miss">${esc(a[i])}</span>`);i++;}
+    else{out.push(`<span class="extra">(${esc(b[j])})</span>`);j++;} }
+  while(i<n){out.push(`<span class="miss">${esc(a[i])}</span>`);i++;}
+  while(j<m){out.push(`<span class="extra">(${esc(b[j])})</span>`);j++;}
+  return {html:out.join(" "), pct: n?Math.round(hit/an.filter(Boolean).length*100):0};
+}
+
+// ===== 语音识别（Chrome / Edge） =====
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function listen(onText, onDone){
+  if(!SR){alert("这个浏览器不支持语音识别。请用电脑或安卓上的 Chrome / Edge 打开；也可以改用下面的「打字默写」。");return null;}
+  const r=new SR(); r.lang="en-US"; r.continuous=true; r.interimResults=true;
+  let finalText="";
+  r.onresult=e=>{let interim="";for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript; if(e.results[k].isFinal) finalText+=t+" "; else interim+=t;} onText(finalText+interim);};
+  r.onend=()=>onDone&&onDone(finalText); r.onerror=e=>console.warn(e.error);
+  r.start(); return r;
+}
+
+// ===== 页面 =====
+const TABS = [
+ ["map","🗺️ 地图"],["fade","🫥 渐隐"],["first","🔤 首字母"],["chain","⛓️ 接龙"],
+ ["drill","🃏 下一句"],["test","🎙️ 脱稿检测"],["listen","🎧 听+影子跟读"],["plan","📅 计划"]];
+let cur = location.hash.slice(1)||"map";
+function nav(){document.getElementById("nav").innerHTML=TABS.map(([k,v])=>`<button class="${k===cur?"on":""}" onclick="go('${k}')">${v}</button>`).join("");}
+function go(k){stopSpeak(); if(rec){rec.stop();rec=null;} cur=k; location.hash=k; nav(); VIEWS[k](); scrollTo(0,0);}
+const M=()=>document.getElementById("main");
+let rec=null;
+
+const VIEWS = {
+map(){
+  M().innerHTML=`
+  <div class="card"><h2>第 1 步：先记骨架（3 分钟）</h2>
+  <p class="tip">先背 11 段的顺序，背熟了再去背段里的字。骨架记住了，上台就不会断片。闭上眼睛，从剧场门口走到出口，每个位置放一样东西。</p>
+  <div class="chain">${BEATS.map((b,i)=>`<span>${i+1}. ${b.ico} ${b.key}</span>`).join("")}</div>
+  <p class="cue" style="margin-top:12px">串成一句话：怕 → 报名 → 镜子500 → 夜里想放弃 → 那天灯光 → 三个 stopped (J-M-S) → 喜欢上 → 没进前三 → 没有那一栏 (V-S-G) → 勇气 → 距离</p>
+  <button class="btn primary" onclick="mapQuiz()">考我顺序</button> <span id="mq"></span></div>
+  ${BEATS.map((b,i)=>`<div class="beat"><div class="ico">${b.ico}</div><div><b>${i+1}. ${b.key}</b><div>${b.palace}</div>
+  <div class="tip" style="margin-top:6px">开头一句：<i>${esc(tok(b.text).slice(0,8).join(" "))}…</i></div>
+  <button class="btn" onclick="speak(BEATS[${i}].text)">🔊 听这段</button></div></div>`).join("")}`;
+},
+fade(){
+  const lv = st.fadeLv||0;
+  M().innerHTML=`<div class="card"><h2>渐隐背诵：每读一遍，就多遮住一些词</h2>
+  <p class="tip">大声把整段读出来，遮住的词也要说出来。卡住了就点一下灰块偷看。整段能顺下来就点「再遮一层」。到第 5 层全部遮住，就等于脱稿。</p>
+  段落：<select id="fseg"><option value="-1">全文</option>${BEATS.map((b,i)=>`<option value="${i}">${i+1}. ${b.key}</option>`).join("")}</select>
+  遮住比例：<b id="flv">${[0,20,40,60,80,100][lv]}%</b>
+  <div><button class="btn" onclick="fadeSet(-1)">← 少遮一层</button><button class="btn primary" onclick="fadeSet(1)">再遮一层 →</button><button class="btn" onclick="fadeDraw(true)">换一批遮</button></div></div>
+  <div class="card speech" id="ftext"></div>`;
+  const s=document.getElementById("fseg"); s.value=st.fseg??-1; s.onchange=()=>{st.fseg=+s.value;save();fadeDraw(true)}; fadeDraw(false);
+},
+first(){
+  M().innerHTML=`<div class="card"><h2>首字母法（最快的一招，常识：「首字母提示」是背长稿很常用的办法）</h2>
+  <p class="tip">每个词只留第一个字母，标点照留。看着这些字母把整篇说出来，能顺下来，基本就背住了。可以打印出来，一张纸贴在门上。</p>
+  <button class="btn" onclick="print()">🖨️ 打印首字母卡</button><button class="btn" onclick="document.getElementById('fl').classList.toggle('reveal');flDraw()">显示 / 隐藏原文</button></div>
+  <div class="card"><h2 style="text-align:center">${TITLE}</h2><div id="fl"></div></div>`; flDraw();
+},
+chain(){
+  const n = st.chainN||1;
+  M().innerHTML=`<div class="card"><h2>接龙累加：1 → 1+2 → 1+2+3 …</h2>
+  <p class="tip">每次都从第 1 段开头背，背到当前这段的结尾。说法是「开头背得最熟、结尾最容易掉」（推断），这样练，越往后的段也被练得越多。先自己背，再点「看答案」对照。</p>
+  <div class="big">1 → ${n}</div><div class="tip" style="text-align:center">这次背到：${BEATS[n-1].ico} ${BEATS[n-1].key}</div>
+  <div style="text-align:center"><button class="btn" onclick="document.getElementById('cans').classList.toggle('hidden')">👀 看答案</button>
+  <button class="btn bad" onclick="chainStep(0)">没顺下来，再来</button><button class="btn ok" onclick="chainStep(1)">顺下来了 → 加一段</button>
+  <button class="btn" onclick="chainStep(-99)">从 1 重来</button></div></div>
+  <div class="card speech hidden" id="cans">${BEATS.slice(0,n).map((b,i)=>`<p><b>${b.ico}</b> ${esc(b.text)}</p>`).join("")}</div>`;
+},
+drill(){
+  // 弱的段落优先
+  const w = st.score.map(s=>Math.max(1,6-s)); let r=Math.random()*w.reduce((a,b)=>a+b), i=0; while((r-=w[i])>0)i++;
+  const mode = Math.random()<0.5 ? "next":"open";
+  const b=BEATS[i];
+  const prompt = mode==="next"
+     ? (i===0? `开场：标题 <i>${TITLE}</i> 之后第一句是？` : `上一段结尾：<i>…${esc(tok(BEATS[i-1].text).slice(-8).join(" "))}</i><br>接下来一段？`)
+     : `${b.ico} <b>${b.key}</b>：说出这一整段`;
+  M().innerHTML=`<div class="card"><h2>下一句闪卡（哪段弱就多出哪段）</h2>
+  <p class="tip">这一招是「主动回忆」：硬想出来，比再读十遍记得牢（常识：测试效应）。先说出口，再翻答案，然后老实给自己打分。</p>
+  <div class="cue" style="margin:14px 0">${prompt}</div>
+  <button class="btn primary" onclick="document.getElementById('dans').classList.remove('hidden')">翻答案</button>
+  <div class="hidden speech" id="dans" style="margin-top:10px">${esc(b.text)}
+   <div style="margin-top:10px"><button class="btn bad" onclick="rate_(${i},-2)">忘了</button><button class="btn" onclick="rate_(${i},0)">磕磕绊绊</button><button class="btn ok" onclick="rate_(${i},1)">一字不差</button></div></div></div>
+  <div class="card"><h2>每段熟练度</h2>${BEATS.map((b,k)=>`<div>${k+1}. ${b.key} <div class="bar"><i style="width:${st.score[k]*20}%"></i></div></div>`).join("")}</div>`;
+},
+test(){
+  M().innerHTML=`<div class="card"><h2>🎙️ 脱稿检测：对着电脑说，自动标出漏掉的词</h2>
+  <p class="tip">用电脑上的 Chrome / Edge，允许用麦克风。点开始，把选中的段落背出来，说完点停止。<span class="ok" style="color:var(--ok)">绿色</span>是说对的，<span style="color:var(--bad)">红色带下划线</span>是漏了或说错的，<span style="color:var(--mid)">蓝色括号</span>是多说的。语音识别会听错个别词，红色先自己核对一遍再算错。</p>
+  段落：<select id="tseg"><option value="-1">全文（正式彩排）</option>${BEATS.map((b,i)=>`<option value="${i}">${i+1}. ${b.key}</option>`).join("")}</select>
+  <div><button class="btn primary" id="tgo">● 开始背</button><button class="btn" id="tstop">■ 停止并打分</button> <span id="ttime"></span></div>
+  <p class="tip">没有麦克风？在下面打字默写，再点「对照」。</p><textarea id="tin" placeholder="识别到的话 / 你默写的内容会出现在这里"></textarea>
+  <button class="btn" onclick="testCheck()">对照</button></div>
+  <div class="card diff speech hidden" id="tout"></div>
+  <div class="card"><h2>历次成绩</h2><table id="tlog"></table></div>`;
+  logDraw(); let t0=0,timer=null;
+  document.getElementById("tgo").onclick=()=>{ const box=document.getElementById("tin"); box.value=""; t0=Date.now();
+    timer=setInterval(()=>document.getElementById("ttime").textContent=((Date.now()-t0)/1000|0)+" 秒",500);
+    rec=listen(t=>box.value=t,()=>{clearInterval(timer);}); };
+  document.getElementById("tstop").onclick=()=>{ if(rec){rec.stop();rec=null;} clearInterval(timer); setTimeout(()=>testCheck(t0?((Date.now()-t0)/1000|0):null),600); };
+},
+listen(){
+  M().innerHTML=`<div class="card"><h2>🎧 听稿 + 影子跟读</h2>
+  <p class="tip">零碎时间（车上、洗漱、睡前）用：电脑朗读一句，你小半拍跟着说（影子跟读）。睡前听一遍全文再睡，睡觉时记忆会巩固（常识：睡眠有助于记忆巩固）。最好让 用自己的声音录一遍全文，自己的声音更好记（推断）。</p>
+  语速：<input type="range" min="0.6" max="1.2" step="0.05" value="${rate}" oninput="rate=+this.value;document.getElementById('rv').textContent=this.value"> <span id="rv">${rate}</span>
+  <div><button class="btn primary" onclick="playAll(0)">▶ 从头逐段播放</button><button class="btn" onclick="stopSpeak()">■ 停</button>
+  <label class="tip"><input type="checkbox" id="gap" checked> 每段之后停 3 秒，让她自己先说下一段的第一句</label></div></div>
+  <div class="card speech" id="ltext">${BEATS.map((b,i)=>`<p id="lp${i}">${b.ico} ${esc(b.text)}</p>`).join("")}</div>`;
+},
+plan(){
+  M().innerHTML=`<div class="card"><h2>📅 冲刺计划（按离上台还有几天选）</h2>
+  <p class="tip">原则：①多回忆、少重读；②分几次练，比一次练很久记得牢（常识：间隔效应）；③每晚睡前过一遍全文；④最后两天只做「全文脱稿检测 + 站起来带动作说」。每次 15–25 分钟就够。</p>
+  <table><tr><th>天</th><th>做什么（每天 2–3 次，每次 15–25 分钟）</th></tr>
+  <tr><td>第 1 天</td><td>🗺️ 地图背顺序（能闭眼说出 11 个关键词）→ 🫥 第 1–4 段渐隐到 60% → ⛓️ 接龙到 1→4 → 睡前 🎧 听全文</td></tr>
+  <tr><td>第 2 天</td><td>早上先不看稿，试背 1→4（这次最关键）→ 🫥 第 5–8 段 → ⛓️ 接龙到 1→8 → 🃏 闪卡 10 张 → 睡前听</td></tr>
+  <tr><td>第 3 天</td><td>🫥 第 9–11 段 → ⛓️ 接龙到 1→11 → 🔤 看首字母卡背全文 2 遍 → 🎙️ 全文检测 1 次，记下红字</td></tr>
+  <tr><td>第 4 天</td><td>🃏 闪卡（弱的段落会多出）→ 🎙️ 全文检测 2 次 → 对着家人站着讲一次（加手势、眼神）</td></tr>
+  <tr><td>第 5 天起</td><td>每天 🎙️ 全文 1–2 次 + 一次「捣乱彩排」：故意从中间某段开头（比如直接从 RESULTS 讲起），练卡壳后怎么接上</td></tr>
+  <tr><td>上台前一晚</td><td>只背一遍全文，听一遍，早点睡。不再改稿。</td></tr></table>
+  <p class="tip">只有 2 天：第 1 天做第 1–3 天的内容，第 2 天做第 4 天的内容。</p></div>
+  <div class="card"><h2>🛟 上台卡壳的急救口诀</h2><p>想不起下一句时，先说出这一段的关键词（${BEATS.map(b=>b.key.split(" ")[0]).join(" · ")}），后面的话会跟着出来。停 2 秒，台下看起来就是在停顿。</p></div>
+  <div class="card"><button class="btn bad noprint" onclick="if(confirm('清空这台设备上的全部进度？')){localStorage.removeItem(STORE);location.reload()}">清空进度</button></div>`;
+}
+};
+
+// ===== 各模式的辅助函数 =====
+function mapQuiz(){
+  const order=[...BEATS.keys()].sort(()=>Math.random()-0.5).slice(0,3);
+  const ask=order.map(i=>`第 ${i+1} 段是什么？`).join("　");
+  const ans=order.map(i=>`${i+1}=${BEATS[i].key}`).join("，");
+  document.getElementById("mq").innerHTML=`<span class="cue">${ask}</span> <button class="btn" onclick="this.outerHTML='<b>${ans}</b>'">答案</button>`;
+}
+function fadeSet(d){st.fadeLv=Math.max(0,Math.min(5,(st.fadeLv||0)+d));save();document.getElementById("flv").textContent=[0,20,40,60,80,100][st.fadeLv]+"%";fadeDraw(true);}
+let hideMask=null;
+function fadeDraw(reroll){
+  const seg=st.fseg??-1, text=seg<0?FULL:BEATS[seg].text, words=tok(text), lv=st.fadeLv||0, p=[0,.2,.4,.6,.8,1][lv];
+  if(reroll||!hideMask||hideMask.length!==words.length){
+    // 优先遮住实词（长词），层数越高遮得越多
+    const idx=[...words.keys()].sort((a,b)=>(norm(words[b]).length+Math.random()*4)-(norm(words[a]).length+Math.random()*4));
+    hideMask=new Array(words.length).fill(false); idx.slice(0,Math.round(words.length*p)).forEach(k=>hideMask[k]=true);
+  }
+  document.getElementById("ftext").innerHTML=words.map((w,k)=>`<span class="w ${hideMask[k]?"hid":""}" onclick="this.classList.toggle('peek')">${esc(w)}</span>`).join(" ");
+}
+function flDraw(){
+  const el=document.getElementById("fl"), show=el.classList.contains("reveal");
+  el.innerHTML=BEATS.map(b=>`<p class="fl">${b.ico} ${tok(b.text).map(w=>{ if(show) return esc(w);
+     const m=w.match(/^([^A-Za-z0-9]*)([A-Za-z0-9])[A-Za-z0-9'’\-]*([^A-Za-z0-9]*)$/); return m?esc(m[1]+m[2]+m[3]):esc(w);}).join(" ")}</p>`).join("");
+}
+function chainStep(d){ st.chainN = d===-99 ? 1 : Math.min(BEATS.length, (st.chainN||1) + (d>0?1:0)); save(); VIEWS.chain(); }
+function rate_(i,d){ st.score[i]=Math.max(0,Math.min(5,st.score[i]+d)); save(); VIEWS.drill(); }
+function testCheck(sec){
+  const seg=+document.getElementById("tseg").value, target=seg<0?FULL:BEATS[seg].text;
+  const said=document.getElementById("tin").value; if(!said.trim())return;
+  const r=diff(target,said), out=document.getElementById("tout"); out.classList.remove("hidden");
+  out.innerHTML=`<div class="big" style="color:${r.pct>=95?"var(--ok)":r.pct>=80?"var(--acc)":"var(--bad)"}">${r.pct}%</div>${r.html}`;
+  st.log.unshift({t:new Date().toLocaleString(),seg:seg<0?"全文":BEATS[seg].key,pct:r.pct,sec:sec??""}); st.log=st.log.slice(0,30);
+  if(seg>=0) st.score[seg]=Math.max(st.score[seg], Math.floor(r.pct/20)); save(); logDraw();
+}
+function logDraw(){const t=document.getElementById("tlog"); if(t) t.innerHTML="<tr><th>时间</th><th>内容</th><th>准确率</th><th>用时</th></tr>"+st.log.map(l=>`<tr><td>${l.t}</td><td>${l.seg}</td><td>${l.pct}%</td><td>${l.sec?l.sec+" 秒":""}</td></tr>`).join("");}
+function playAll(i){
+  if(i>=BEATS.length||cur!=="listen")return;
+  document.querySelectorAll("#ltext p").forEach(p=>p.style.color=""); const p=document.getElementById("lp"+i); p.style.color="var(--acc)"; p.scrollIntoView({block:"center",behavior:"smooth"});
+  speak(BEATS[i].text,()=>setTimeout(()=>playAll(i+1), document.getElementById("gap")?.checked?3000:300));
+}
+speechSynthesis.onvoiceschanged=()=>{};
+nav(); (VIEWS[cur]||VIEWS.map)();
+</script>
+</body>
+</html>
