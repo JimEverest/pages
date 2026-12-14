@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三道好题</title>
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf8; --ink:#2b2622; --soft:#6f655b; --line:#e3d9c8;
+    --accent:#c2410c; --accent-soft:#fde6d8; --water:#7cc4d8; --water-soft:#d9eef4;
+    --dry:#c2410c; --ok:#2f7d4f; --ok-soft:#dff1e5; --lamp:#f6c445;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:17px;line-height:1.7}
+  header{padding:28px 16px 8px;max-width:760px;margin:0 auto}
+  h1{font-size:30px;margin:0 0 4px;letter-spacing:1px}
+  header p{margin:0;color:var(--soft)}
+  nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  nav div{max-width:760px;margin:0 auto;padding:8px 16px;display:flex;gap:8px}
+  nav a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:6px 4px;font-size:15px}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-bottom:22px;scroll-margin-top:64px}
+  h2{font-size:22px;margin:0 0 2px}
+  .tag{color:var(--soft);font-size:14px;margin:0 0 12px}
+  .q{font-size:19px;background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+  h3{font-size:16px;margin:20px 0 8px;color:var(--accent)}
+  button{font:inherit;font-size:16px;border:1px solid var(--accent);background:var(--accent);color:#fff;
+    border-radius:10px;padding:8px 14px;cursor:pointer}
+  button.ghost{background:transparent;color:var(--accent)}
+  button:disabled{opacity:.45;cursor:default}
+  input[type=number]{font:inherit;width:110px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  input[type=range]{width:100%;height:32px;accent-color:var(--accent)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .note{color:var(--soft);font-size:15px}
+  .readout{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .readout div{background:var(--bg);border-radius:12px;padding:8px 6px;text-align:center}
+  .readout b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+  .readout span{font-size:13px;color:var(--soft)}
+  .hit{background:var(--ok-soft)!important;color:var(--ok)}
+  .msg{background:var(--ok-soft);color:var(--ok);border-radius:12px;padding:10px 14px;margin:10px 0;display:none}
+  .msg.show{display:block}
+  /* 西瓜 */
+  #melon{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:10px 0}
+  #melon i{aspect-ratio:1;border-radius:4px;background:var(--water);transition:background .15s,opacity .15s}
+  #melon i.dry{background:var(--dry)}
+  #melon i.gone{background:transparent;outline:1px dashed var(--line);outline-offset:-1px}
+  .legend{display:flex;gap:16px;font-size:14px;color:var(--soft);flex-wrap:wrap}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  /* 正方形 */
+  svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}
+  /* 灯 */
+  #lamps{display:grid;gap:4px;margin:12px 0}
+  #lamps b{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:500;font-size:12px;background:#e9e3d6;color:#8a8073;cursor:pointer;
+    font-variant-numeric:tabular-nums;transition:background .15s;user-select:none}
+  #lamps.small b{font-size:18px}
+  #lamps b.on{background:var(--lamp);color:#3b2f05;box-shadow:0 0 10px rgba(246,196,69,.8)}
+  #lamps b.just{outline:2px solid var(--accent);outline-offset:1px}
+  details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff}
+  summary{cursor:pointer;padding:10px 14px;font-weight:600}
+  details>div{padding:0 14px 12px}
+  details.ans{border-color:var(--ok)}
+  details.ans summary{color:var(--ok)}
+  @media(max-width:480px){ h1{font-size:26px} .q{font-size:18px} #lamps b{font-size:10px} #lamps.small b{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>三道好题</h1>
+  <p>每道十来分钟。先自己想，再动手试，提示一条一条地开。</p>
+</header>
+<nav><div>
+  <a href="#p1">① 西瓜</a><a href="#p2">② 两个正方形</a><a href="#p3">③ 100 盏灯</a>
+</div></nav>
+
+<main>
+
+<!-- ============ 第一题 ============ -->
+<section id="p1">
+  <h2>① 晒西瓜</h2>
+  <p class="tag">不用画图，答案很反直觉</p>
+  <p class="q">一批西瓜重 100 千克，含水 99%。晒了一天，含水变成 98%。现在这批西瓜多重？</p>
+
+  <h3>第一步：先猜</h3>
+  <div class="row">
+    <input id="guess" type="number" inputmode="decimal" placeholder="多少千克">
+    <button id="guessBtn">我猜好了</button>
+  </div>
+  <p id="guessNote" class="note">凭感觉写一个数，写完才能开始实验。</p>
+
+  <div id="melonLab" hidden>
+    <h3>第二步：晒一晒</h3>
+    <p class="note">一个格子是 1 千克。拖动滑块让水蒸发，把含水率调到 98%。</p>
+    <input id="melonSlider" type="range" min="10" max="100" value="100" aria-label="西瓜总重">
+    <div class="readout">
+      <div><b id="mW">100</b><span>总重（千克）</span></div>
+      <div><b id="mWater">99</b><span>其中水（千克）</span></div>
+      <div id="mPctBox"><b id="mPct">99.0%</b><span>含水率</span></div>
+    </div>
+    <div id="melon"></div>
+    <div class="legend">
+      <span><i style="background:var(--water)"></i>水</span>
+      <span><i style="background:var(--dry)"></i>不是水的部分</span>
+      <span><i style="outline:1px dashed #b9ad98"></i>蒸发掉了</span>
+    </div>
+    <div id="melonMsg" class="msg"></div>
+  </div>
+
+  <h3>卡住了再开</h3>
+  <details><summary>提示 1</summary><div>晒的过程中，什么东西没变？</div></details>
+  <details><summary>提示 2</summary><div>蒸发的只有水。不是水的部分，晒之前有多少千克？晒之后呢？</div></details>
+  <details><summary>提示 3</summary><div>不是水的部分一直是 1 千克。原来它占 1%，现在它占 2%。</div></details>
+  <details class="ans"><summary>答案和道理</summary><div>
+    <p><b>50 千克。</b></p>
+    <p>不是水的部分始终是 100 × 1% = 1 千克。晒完以后含水 98%，这 1 千克就占了 2%，所以总重是 1 ÷ 2% = 50 千克。</p>
+    <p>含水率只降了 1 个百分点，重量却少了一半。原因是 99% 和 98% 说的都是水，而真正不变的是另外那一小块：它从 1% 变成 2%，翻了一倍，总量就得减半。</p>
+    <p><b>带走的方法：</b>数量在变的时候，先找那个不变的量，用它当尺子。</p>
+  </div></details>
+</section>
+
+<!-- ============ 第二题 ============ -->
+<section id="p2">
+  <h2>② 两个正方形</h2>
+  <p class="tag">少给了一个条件，照样能算</p>
+  <p class="q">大正方形边长 10，右边紧贴着一个小正方形，底边在同一条线上。小正方形的边长没有告诉你。求橙色三角形的面积。</p>
+
+  <svg id="sq" viewBox="-24 -16 448 250" role="img" aria-label="两个正方形和一个三角形"></svg>
+
+  <h3>动手试：小正方形你来定</h3>
+  <input id="bSlider" type="range" min="1" max="10" step="1" value="4" aria-label="小正方形边长">
+  <p class="note">现在小正方形边长是 <b id="bVal">4</b>。先自己算一算这时三角形的面积，换一个边长再算一次。</p>
+  <div class="row">
+    <button id="areaBtn" class="ghost">算完了，显示面积</button>
+  </div>
+  <div id="areaMsg" class="msg"></div>
+
+  <h3>卡住了再开</h3>
+  <details><summary>提示 1</summary><div>随便定一个边长，比如 4，用“大图形减去多余的部分”把面积算出来。再换成 6 算一次。两次的结果有什么特别？</div></details>
+  <details id="h22"><summary>提示 2（图上会多出两条虚线）</summary><div>大正方形的对角线和小正方形的对角线是什么关系？</div></details>
+  <details id="h23"><summary>提示 3（可以拖动三角形的顶点）</summary><div>
+    <p>三角形的底不动，顶点沿着和底平行的线移动，高不变，面积就不变。把顶点滑到最左边看看。</p>
+    <input id="tSlider" type="range" min="0" max="100" value="100" aria-label="滑动顶点">
+    <p class="note" id="tNote">顶点在小正方形的右上角。</p>
+  </div></details>
+  <details class="ans"><summary>答案和道理</summary><div>
+    <p><b>50，</b>正好是大正方形的一半，和小正方形多大没有关系。</p>
+    <p>三角形的一条边是大正方形的对角线。小正方形的对角线和它平行，而三角形的第三个顶点就在小正方形的对角线上。</p>
+    <p>把这个顶点沿着小正方形的对角线滑到两个正方形共用的那个底角：底没变，高没变，面积没变。这时三角形就是大正方形的一半，10 × 10 ÷ 2 = 50。</p>
+    <p><b>带走的方法：</b>题目没给的条件，往往说明答案和它无关。找平行线，把图形挪成好算的样子。</p>
+  </div></details>
+</section>
+
+<!-- ============ 第三题 ============ -->
+<section id="p3">
+  <h2>③ 100 盏灯</h2>
+  <p class="tag">先玩小的，再想大的</p>
+  <p class="q">100 盏灯排成一排，全关着，开关按一下就换一次状态。第 1 个人把每盏灯都按一下；第 2 个人只按 2 的倍数；第 3 个人只按 3 的倍数……一直到第 100 个人。最后哪些灯亮着？</p>
+
+  <h3>动手试</h3>
+  <div class="row">
+    <button id="mode10">先玩 10 盏</button>
+    <button id="mode100" class="ghost">玩 100 盏</button>
+  </div>
+  <div id="lamps" class="small"></div>
+  <div class="row">
+    <button id="stepBtn">下一个人来按</button>
+    <button id="autoBtn" class="ghost">自动播放</button>
+    <button id="resetBtn" class="ghost">重来</button>
+  </div>
+  <p id="lampNote" class="note">还没有人按。点一盏灯，可以看它被谁按过。</p>
+  <div id="lampMsg" class="msg"></div>
+
+  <h3>卡住了再开</h3>
+  <details><summary>提示 1</summary><div>先玩 10 盏，一个人一个人地按，记下最后亮着的是几号。这几个号码有什么共同点？</div></details>
+  <details><summary>提示 2</summary><div>第 12 盏灯会被哪几个人按？一盏灯最后亮着，说明它被按了奇数次还是偶数次？</div></details>
+  <details><summary>提示 3</summary><div>12 的因数可以配成对：1 和 12，2 和 6，3 和 4，所以是偶数个。什么样的数会有一个因数配不上对？</div></details>
+  <details class="ans"><summary>答案和道理</summary><div>
+    <p><b>亮着 10 盏：</b>1、4、9、16、25、36、49、64、81、100。</p>
+    <p>第几盏灯被第几个人按，取决于因数：第 12 盏被第 1、2、3、4、6、12 个人按，共 6 次，按偶数次等于没按。</p>
+    <p>因数总是成对出现（12 = 1×12 = 2×6 = 3×4），所以多数灯被按偶数次，最后是关的。只有平方数例外：36 = 6×6，6 和自己配对，只算一个，因数的个数就成了奇数，灯亮着。</p>
+    <p><b>带走的方法：</b>数太大就先缩小了玩，找到规律再问为什么。</p>
+  </div></details>
+</section>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- 西瓜 ---------- */
+const melon = $('melon');
+for (let i = 0; i < 100; i++) melon.appendChild(document.createElement('i'));
+melon.children[0].className = 'dry';
+let guessed = null;
+$('guessBtn').onclick = () => {
+  const v = parseFloat($('guess').value);
+  if (!(v > 0)) { $('guessNote').textContent = '先写一个数。'; return; }
+  guessed = v;
+  $('guessNote').textContent = '你猜的是 ' + v + ' 千克。下面用实验检验。';
+  $('melonLab').hidden = false;
+};
+function drawMelon() {
+  const w = +$('melonSlider').value;
+  for (let i = 1; i < 100; i++) melon.children[i].className = i < w ? '' : 'gone';
+  $('mW').textContent = w;
+  $('mWater').textContent = w - 1;
+  $('mPct').textContent = ((w - 1) / w * 100).toFixed(1) + '%';
+  const hit = w === 50;
+  $('mPctBox').classList.toggle('hit', hit);
+  const m = $('melonMsg');
+  m.classList.toggle('show', hit);
+  if (hit) {
+    let t = '含水率正好 98%，这时西瓜重 50 千克：50 个格子里有 1 个不是水，1 ÷ 50 = 2%。';
+    if (guessed !== null) t += guessed === 50 ? ' 你猜对了。' : ' 你猜的是 ' + guessed + ' 千克。想一想差在哪里。';
+    m.textContent = t;
+  }
+}
+$('melonSlider').oninput = drawMelon;
+drawMelon();
+
+/* ---------- 两个正方形 ---------- */
+const U = 20, A = 10, H = 200;
+const px = (x, y) => (x * U) + ',' + (H - y * U);
+let showArea = false;
+function drawSq() {
+  const b = +$('bSlider').value, t = +$('tSlider').value / 100;
+  const P = [A + t * b, t * b];
+  const showPar = $('h22').open || $('h23').open;
+  let s = '';
+  // 格子
+  for (let i = 1; i < A; i++) s += `<path d="M${i*U},${H} V0 M0,${H-i*U} H${A*U}" stroke="#efe8da" stroke-width="1"/>`;
+  for (let i = 1; i < b; i++) s += `<path d="M${(A+i)*U},${H} V${H-b*U} M${A*U},${H-i*U} H${(A+b)*U}" stroke="#efe8da" stroke-width="1"/>`;
+  // 三角形
+  s += `<polygon points="${px(0,0)} ${px(A,A)} ${px(P[0],P[1])}" fill="#f2a06a" fill-opacity=".75" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>`;
+  // 正方形
+  s += `<rect x="0" y="0" width="${A*U}" height="${A*U}" fill="none" stroke="#2b2622" stroke-width="2"/>`;
+  s += `<rect x="${A*U}" y="${H-b*U}" width="${b*U}" height="${b*U}" fill="none" stroke="#2b2622" stroke-width="2"/>`;
+  if (showPar) {
+    s += `<line x1="0" y1="${H}" x2="${A*U}" y2="0" stroke="#1d6fa5" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    s += `<line x1="${A*U}" y1="${H}" x2="${(A+b)*U}" y2="${H-b*U}" stroke="#1d6fa5" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  }
+  s += `<circle cx="${P[0]*U}" cy="${H-P[1]*U}" r="6" fill="#c2410c"/>`;
+  s += `<text x="-8" y="${H/2+6}" text-anchor="end" font-size="17" fill="#2b2622">10</text>`;
+  s += `<text x="${A*U/2}" y="${H+22}" text-anchor="middle" font-size="17" fill="#2b2622">10</text>`;
+  s += `<text x="${(A+b/2)*U}" y="${H+22}" text-anchor="middle" font-size="17" fill="#6f655b">${b}</text>`;
+  $('sq').innerHTML = s;
+  $('bVal').textContent = b;
+  const area = Math.abs(A * P[1] - A * P[0]) / 2;
+  const m = $('areaMsg');
+  m.classList.toggle('show', showArea);
+  m.textContent = '小正方形边长 ' + b + ' 时，三角形面积是 ' + area + '。再拖一拖滑块，看面积变不变。';
+  $('tNote').textContent = t === 0 ? '顶点到了两个正方形共用的底角：三角形正好是大正方形的一半。'
+    : t === 1 ? '顶点在小正方形的右上角。' : '顶点正沿着虚线移动，面积一直是 ' + area + '。';
+}
+$('bSlider').oninput = drawSq;
+$('tSlider').oninput = drawSq;
+$('h22').ontoggle = drawSq;
+$('h23').ontoggle = drawSq;
+$('areaBtn').onclick = () => { showArea = true; drawSq(); };
+drawSq();
+
+/* ---------- 灯 ---------- */
+let N = 10, k = 0, on = [], timer = null;
+const lamps = $('lamps');
+function pressers(i) { const r = []; for (let p = 1; p <= k; p++) if (i % p === 0) r.push(p); return r; }
+function resetLamps(n) {
+  if (timer) { clearInterval(timer); timer = null; }
+  N = n; k = 0; on = Array(N + 1).fill(false);
+  lamps.className = N === 10 ? 'small' : '';
+  lamps.style.gridTemplateColumns = 'repeat(' + (N === 10 ? 5 : 10) + ',1fr)';
+  lamps.innerHTML = '';
+  for (let i = 1; i <= N; i++) {
+    const b = document.createElement('b'); b.textContent = i;
+    b.onclick = () => {
+      const r = pressers(i);
+      $('lampNote').textContent = r.length
+        ? '第 ' + i + ' 盏到现在被按了 ' + r.length + ' 次：第 ' + r.join('、') + ' 个人。'
+        : '第 ' + i + ' 盏还没有被按过。';
+    };
+    lamps.appendChild(b);
+  }
+  $('mode10').className = N === 10 ? '' : 'ghost';
+  $('mode100').className = N === 100 ? '' : 'ghost';
+  $('lampNote').textContent = '还没有人按。点一盏灯，可以看它被谁按过。';
+  drawLamps();
+}
+function drawLamps() {
+  for (let i = 1; i <= N; i++)
+    lamps.children[i - 1].className = (on[i] ? 'on' : '') + (k > 0 && k <= N && i % k === 0 ? ' just' : '');
+  $('stepBtn').disabled = k >= N;
+  $('autoBtn').disabled = k >= N;
+  $('autoBtn').textContent = timer ? '暂停' : '自动播放';
+  const m = $('lampMsg'), done = k >= N;
+  m.classList.toggle('show', done);
+  if (done) {
+    const lit = []; for (let i = 1; i <= N; i++) if (on[i]) lit.push(i);
+    m.textContent = N + ' 个人都按完了。亮着 ' + lit.length + ' 盏：' + lit.join('、') + '。这些号码有什么共同点？';
+  }
+}
+function step() {
+  if (k >= N) return;
+  k++;
+  for (let i = k; i <= N; i += k) on[i] = !on[i];
+  $('lampNote').textContent = '第 ' + k + ' 个人刚按过：' + k + ' 的倍数（带圈的灯）。';
+  if (k >= N && timer) { clearInterval(timer); timer = null; }
+  drawLamps();
+}
+$('stepBtn').onclick = step;
+$('autoBtn').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; }
+  else timer = setInterval(step, N === 10 ? 800 : 160);
+  drawLamps();
+};
+$('resetBtn').onclick = () => resetLamps(N);
+$('mode10').onclick = () => resetLamps(10);
+$('mode100').onclick = () => resetLamps(100);
+resetLamps(10);
+</script>
+</body>
+</html>
